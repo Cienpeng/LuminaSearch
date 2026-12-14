@@ -24,17 +24,18 @@ defineProps<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff;
+  gap: 12px;
+  background: var(--ls-surface);
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  border: 1px solid #eef1f5;
-  padding: 14px 16px;
+  box-shadow: var(--ls-shadow-sm);
+  border: 1px solid var(--ls-border);
+  padding: 11px 14px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .toggle-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  border-color: #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  border-color: var(--ls-border-strong);
 }
 .toggle-info {
   flex: 1;
@@ -43,11 +44,12 @@ defineProps<{
 .toggle-label {
   font-size: 13px;
   font-weight: 500;
-  color: #334155;
+  color: var(--ls-text);
 }
 .toggle-desc {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ls-text-muted);
   margin: 2px 0 0;
+  line-height: 1.35;
 }
 </style>

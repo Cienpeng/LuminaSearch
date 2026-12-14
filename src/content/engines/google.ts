@@ -2,17 +2,10 @@ import type { EngineAdapter, ResultLayoutKind } from '../../shared/types'
 
 export interface GoogleResultSignals {
   isDirectChild: boolean
-<<<<<<< HEAD
-  isRichWrapper: boolean
-  hasLink: boolean
-  hasTitle: boolean
-  hasSnippet: boolean
-=======
   isOrganicResult: boolean
   isRichWrapper: boolean
   hasLink: boolean
   hasTitle: boolean
->>>>>>> develop
   hasOrganicVideoBody: boolean
   hasKnowledgePanel: boolean
   hasTextAd: boolean
@@ -25,31 +18,30 @@ export function classifyGoogleResultSignals(
   if (
     signals.isRichWrapper
     || !signals.hasTitle
-<<<<<<< HEAD
-    || (!signals.hasSnippet && !signals.hasOrganicVideoBody)
-=======
     || (!signals.isOrganicResult && !signals.hasOrganicVideoBody)
->>>>>>> develop
     || signals.hasKnowledgePanel
     || signals.hasTextAd
   ) return 'full-width'
   return 'standard'
 }
 
+function isTopLevelGoogleResult(result: Element): boolean {
+  const parent = result.parentElement
+  if (!parent) return false
+  if (parent.id === 'rso') return true
+  return parent.tagName === 'DIV'
+    && !parent.className
+    && parent.parentElement?.id === 'rso'
+}
+
 export function classifyGoogleResult(result: Element): ResultLayoutKind {
   return classifyGoogleResultSignals({
-    isDirectChild: result.parentElement?.id === 'rso',
-<<<<<<< HEAD
+    isDirectChild: isTopLevelGoogleResult(result),
+    isOrganicResult: result.matches(GOOGLE_ORGANIC_RESULT_SELECTOR)
+      || result.matches(GOOGLE_WRAPPED_ORGANIC_RESULT_SELECTOR),
     isRichWrapper: result.classList.contains('ULSxyf'),
     hasLink: Boolean(result.querySelector('a')),
     hasTitle: Boolean(result.querySelector('h3')),
-    hasSnippet: Boolean(result.querySelector('.VwiC3b')),
-=======
-    isOrganicResult: result.matches(GOOGLE_ORGANIC_RESULT_SELECTOR),
-    isRichWrapper: result.classList.contains('ULSxyf'),
-    hasLink: Boolean(result.querySelector('a')),
-    hasTitle: Boolean(result.querySelector('h3')),
->>>>>>> develop
     hasOrganicVideoBody: Boolean(result.querySelector('.iHxmLe .ITZIwc')),
     hasKnowledgePanel: Boolean(result.querySelector('.kp-blk')),
     hasTextAd: result.hasAttribute('data-text-ad')
@@ -60,13 +52,10 @@ export function classifyGoogleResult(result: Element): ResultLayoutKind {
 export const GOOGLE_RESULT_ITEM_SELECTOR = [
   '#rso > .MjjYud:has(a)',
   '#rso > .ULSxyf:has(a)',
+  '#rso > div:not([class]) > .MjjYud:has(a)',
+  '#rso > div:not([class]) > .ULSxyf:has(a)',
 ].join(', ')
 
-<<<<<<< HEAD
-export const GOOGLE_STANDARD_RESULT_SELECTOR = [
-  '#rso > .MjjYud:has(h3)',
-  ':is(:has(.VwiC3b), :has(.iHxmLe .ITZIwc))',
-=======
 /**
  * Google keeps ordinary results in an A6K0A result slot, then wraps the
  * rendered result body in a wHYlTd element. The title is the semantic anchor
@@ -75,38 +64,40 @@ export const GOOGLE_STANDARD_RESULT_SELECTOR = [
 export const GOOGLE_ORGANIC_RESULT_SELECTOR =
   '#rso > .MjjYud:has(> .A6K0A .wHYlTd h3)'
 
-export const GOOGLE_STANDARD_RESULT_SELECTOR = [
-  GOOGLE_ORGANIC_RESULT_SELECTOR,
->>>>>>> develop
+export const GOOGLE_WRAPPED_ORGANIC_RESULT_SELECTOR =
+  '#rso > div:not([class]) > .MjjYud:has(> .A6K0A .wHYlTd h3)'
+
+const GOOGLE_STANDARD_EXCLUSIONS = [
   ':not(:has(.kp-blk))',
   ':not([data-text-ad])',
   ':not(:has([data-text-ad]))',
 ].join('')
 
+export const GOOGLE_STANDARD_RESULT_SELECTOR = [
+  `${GOOGLE_ORGANIC_RESULT_SELECTOR}${GOOGLE_STANDARD_EXCLUSIONS}`,
+  `${GOOGLE_WRAPPED_ORGANIC_RESULT_SELECTOR}${GOOGLE_STANDARD_EXCLUSIONS}`,
+].join(',\n')
+
 export const GOOGLE_FULL_WIDTH_RESULT_SELECTOR = [
   '#rso > .ULSxyf',
-<<<<<<< HEAD
-  '#rso > .MjjYud:not(:has(h3))',
-  '#rso > .MjjYud:not(:has(.VwiC3b)):not(:has(.iHxmLe .ITZIwc))',
-=======
   `#rso > .MjjYud:not(:has(> .A6K0A .wHYlTd h3))`,
->>>>>>> develop
   '#rso > .MjjYud:has(.kp-blk)',
   '#rso > .MjjYud[data-text-ad]',
   '#rso > .MjjYud:has([data-text-ad])',
+  '#rso > div:not([class]) > .ULSxyf',
+  `#rso > div:not([class]) > .MjjYud:not(:has(> .A6K0A .wHYlTd h3))`,
+  '#rso > div:not([class]) > .MjjYud:has(.kp-blk)',
+  '#rso > div:not([class]) > .MjjYud[data-text-ad]',
+  '#rso > div:not([class]) > .MjjYud:has([data-text-ad])',
 ].join(',\n')
 
 export const GOOGLE_AI_OVERVIEW_SELECTOR = '#rso > .ULSxyf:has(.SePcAf .h7Tj7e)'
 
-<<<<<<< HEAD
-const GOOGLE_PLACEHOLDER_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
-const GOOGLE_IMPORTED_MEDIA_SELECTOR = [
-  '.kb0PBd.LnCrMe .uhHOwf img[data-deferred]',
-  '.iHxmLe .uhHOwf.BYbUcd img[data-deferred]',
-  '.ULSxyf img[data-src]',
-].join(', ')
+export const GOOGLE_AI_OVERVIEW_ANY_SELECTOR = [
+  '#rso > .ULSxyf:has(.SePcAf)',
+  '#rso > div:not([class]) > .ULSxyf:has(.SePcAf)',
+].join(',\n')
 
-=======
 export const GOOGLE_PLACEHOLDER_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
 const GOOGLE_MEDIA_PROCESSED_ATTRIBUTE = 'data-luminasearch-google-media-processed'
 export const GOOGLE_IMPORTED_MEDIA_SELECTOR = [
@@ -134,7 +125,6 @@ export function shouldRestoreGoogleImportedMedia(state: GoogleMediaLoadState): b
     || state.naturalWidth === 0
 }
 
->>>>>>> develop
 function decodeGoogleScriptString(value: string): string {
   return value.replace(/\\(x[0-9a-f]{2}|u[0-9a-f]{4}|[\\'"nrtbfv])/gi, (match, escape) => {
     if (escape[0].toLowerCase() === 'x') {
@@ -202,8 +192,6 @@ export function normalizeGoogleImportedMediaSource(
   return url.href
 }
 
-<<<<<<< HEAD
-=======
 export function normalizeGoogleImportedMediaSrcset(
   source: string | null | undefined,
   responseUrl: string,
@@ -220,7 +208,6 @@ export function normalizeGoogleImportedMediaSrcset(
   return candidates.length > 0 ? candidates.join(', ') : null
 }
 
->>>>>>> develop
 interface GoogleMediaCandidate {
   dataSrc: string | null
   videoUrl: string | null
@@ -236,8 +223,6 @@ export function chooseGoogleImportedMediaSource(
     ?? normalizeGoogleImportedMediaSource(candidate.videoUrl, responseUrl)
 }
 
-<<<<<<< HEAD
-=======
 function getGoogleMediaDataSource(element: Element): string | null {
   return element.getAttribute('data-src')
     ?? element.getAttribute('data-lazy-src')
@@ -342,7 +327,6 @@ function activateGoogleMediaElement(
   markGoogleMediaProcessed(element)
 }
 
->>>>>>> develop
 function activateGoogleImportedMedia(
   results: HTMLElement[],
   responseUrl: string,
@@ -353,34 +337,9 @@ function activateGoogleImportedMedia(
   )
 
   for (const result of results) {
-<<<<<<< HEAD
-    const images = result.querySelectorAll<HTMLImageElement>(GOOGLE_IMPORTED_MEDIA_SELECTOR)
-    for (const image of images) {
-      const source = chooseGoogleImportedMediaSource({
-        dataSrc: image.getAttribute('data-src'),
-        videoUrl: image.closest('.AZJdrc')
-          ?.querySelector<HTMLElement>('.VYkpsb[data-url]')
-          ?.getAttribute('data-url') ?? null,
-        hydratedSource: image.id ? hydrationSources.get(image.id) ?? null : null,
-      }, responseUrl)
-      if (!source || !image.parentNode) continue
-
-      const fallback = image.cloneNode(true) as HTMLImageElement
-      const handleLoad = () => image.removeEventListener('error', handleError)
-      const handleError = () => {
-        image.removeEventListener('load', handleLoad)
-        image.replaceWith(fallback)
-      }
-      image.addEventListener('load', handleLoad, { once: true })
-      image.addEventListener('error', handleError, { once: true })
-      image.decoding = 'async'
-      image.setAttribute('data-deferred', '2')
-      image.src = source
-=======
     const media = result.querySelectorAll(GOOGLE_IMPORTED_MEDIA_SELECTOR)
     for (const element of media) {
       activateGoogleMediaElement(element, responseUrl, hydrationSources)
->>>>>>> develop
     }
   }
 }

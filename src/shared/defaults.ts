@@ -1,4 +1,4 @@
-import type { AppConfig, EngineConfig, GlobalConfig } from './types'
+import type { AppConfig, EngineConfig, EngineName, GlobalConfig, LanguageSetting } from './types'
 
 export const defaultGlobalConfig: GlobalConfig = {
   lang: 'en',
@@ -16,7 +16,6 @@ export const defaultEngineConfig: EngineConfig = {
     opacity: 0.15,
   },
   hideSidebar: false,
-  backgroundOptimize: true,
 }
 
 export function createDefaultEngineConfig(): EngineConfig {
@@ -26,10 +25,41 @@ export function createDefaultEngineConfig(): EngineConfig {
   }
 }
 
-export const engineLabels: Record<string, string> = {
+export const engineLabels: Record<EngineName, string> = {
   baidu: '百度',
   google: 'Google',
   bing: 'Bing',
+}
+
+const localizedEngineLabels: Record<LanguageSetting, Record<EngineName, string>> = {
+  zh: {
+    baidu: '百度',
+    google: 'Google',
+    bing: 'Bing',
+  },
+  en: {
+    baidu: 'Baidu',
+    google: 'Google',
+    bing: 'Bing',
+  },
+}
+
+export function getEngineLabel(engine: EngineName, lang: LanguageSetting): string {
+  return localizedEngineLabels[lang]?.[engine] ?? localizedEngineLabels.en[engine]
+}
+
+export function matchEngineFromUrl(url: string): EngineName | null {
+  if (/\.bing\.com\//i.test(url)) return 'bing'
+  if (/\.baidu\.com\//i.test(url)) return 'baidu'
+  if (/google\.[a-z.]+/i.test(url)) return 'google'
+  return null
+}
+
+export function isSearchPageUrl(url: string): EngineName | null {
+  if (/\.bing\.com\/search($|\?|\/)/i.test(url)) return 'bing'
+  if (/\.baidu\.com\/s($|\?|\/)/i.test(url)) return 'baidu'
+  if (/google\.[a-z.]+\/search($|\?|\/)/i.test(url)) return 'google'
+  return null
 }
 
 export const engineIcons: Record<string, string> = {

@@ -31,6 +31,14 @@ export function getFontSizeScale(value: number): number {
   return clampFontSize(value) / DEFAULT_FONT_SIZE
 }
 
+export function shouldApplyFontSizeStyle(
+  config: AppConfig,
+  adapter: EngineAdapter,
+): boolean {
+  const ec = config.engines[adapter.name]
+  return ec.layout !== 'original' || clampFontSize(ec.fontSize) !== DEFAULT_FONT_SIZE
+}
+
 function qualifySelector(parentSelector: string, childSelector: string): string {
   return splitSelectorList(parentSelector)
     .map((selector) => `${selector.trim()} ${childSelector}`)
@@ -174,14 +182,28 @@ function removeStyle() {
   document.getElementById(STYLE_ID)?.remove()
 }
 
+function applyFontSize(config: AppConfig, adapter: EngineAdapter) {
+  currentAdapter = adapter
+  currentFontSize = clampFontSize(config.engines[adapter.name].fontSize)
+  currentLayout = config.engines[adapter.name].layout
+
+  if (!shouldApplyFontSizeStyle(config, adapter)) {
+    removeStyle()
+    return
+  }
+
+  const css = createFontSizeStyle(config, adapter)
+  const style = getStyleElement()
+  if (style.textContent !== css) {
+    style.textContent = css
+  }
+}
+
 export const fontSizeFeature: Feature = {
   name: 'font-size',
 
   init(config: AppConfig, adapter: EngineAdapter) {
-    currentAdapter = adapter
-    currentFontSize = clampFontSize(config.engines[adapter.name].fontSize)
-    currentLayout = config.engines[adapter.name].layout
-    getStyleElement().textContent = createFontSizeStyle(config, adapter)
+    applyFontSize(config, adapter)
   },
 
   onConfigChange(config: AppConfig) {
@@ -189,14 +211,18 @@ export const fontSizeFeature: Feature = {
     if (!adapter) return
     const nextFontSize = clampFontSize(config.engines[adapter.name].fontSize)
     const nextLayout = config.engines[adapter.name].layout
+    const shouldApply = shouldApplyFontSizeStyle(config, adapter)
+    const hasStyle = Boolean(document.getElementById(STYLE_ID))
     if (
       currentFontSize === nextFontSize
       && currentLayout === nextLayout
-      && document.getElementById(STYLE_ID)
+      && shouldApply === hasStyle
     ) return
-    currentFontSize = nextFontSize
-    currentLayout = nextLayout
-    getStyleElement().textContent = createFontSizeStyle(config, adapter)
+    applyFontSize(config, adapter)
+  },
+
+  ensureApplied(config: AppConfig, adapter: EngineAdapter) {
+    applyFontSize(config, adapter)
   },
 
   destroy() {

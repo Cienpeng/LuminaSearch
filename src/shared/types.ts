@@ -2,7 +2,7 @@ export type EngineName = 'baidu' | 'google' | 'bing'
 
 export type ResultLayoutKind = 'standard' | 'full-width' | 'ignore'
 
-export type LayoutMode = 'original' | 'single' | 'double' | 'triple'
+export type LayoutMode = 'original' | 'single' | 'double'
 
 export type LanguageSetting = 'zh' | 'en'
 
@@ -20,7 +20,6 @@ export interface EngineConfig {
   autoPagination: boolean
   eyeProtection: EyeProtectionConfig
   hideSidebar: boolean
-  backgroundOptimize: boolean
 }
 
 export interface GlobalConfig {
@@ -60,5 +59,6 @@ export interface Feature {
   init?: (config: AppConfig, adapter: EngineAdapter) => void | Promise<void>
   processResults?: (results: HTMLElement[], adapter: EngineAdapter) => void
   onConfigChange?: (config: AppConfig) => void
+  ensureApplied?: (config: AppConfig, adapter: EngineAdapter) => void
   destroy?: () => void
 }

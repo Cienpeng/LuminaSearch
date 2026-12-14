@@ -24,13 +24,12 @@
         "*://www.baidu.com/*",
         "*://www.google.com/*",
         "*://www.google.com.hk/*",
-        "*://encrypted.google.com/*",
         "*://*.bing.com/*"
       ],
       "run_at": "document_start"
     }
   ],
-  "permissions": ["storage", "tabs"],
+  "permissions": ["storage", "activeTab"],
   "host_permissions": [
     "*://www.baidu.com/*",
     "*://www.google.com/*",

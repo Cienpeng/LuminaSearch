@@ -9,9 +9,9 @@ const props = defineProps<{
 }>()
 
 const options = computed(() => [
-  { value: 'original' as const, label: props.lang === 'zh' ? '原生' : 'Original', desc: props.lang === 'zh' ? '保持原生布局' : 'No change' },
-  { value: 'single' as const, label: props.lang === 'zh' ? '单栏' : 'Single', desc: props.lang === 'zh' ? '单栏卡片居中' : 'Default column' },
-  { value: 'double' as const, label: props.lang === 'zh' ? '双栏' : 'Double', desc: props.lang === 'zh' ? '双栏卡片并排' : 'Two-column grid' },
+  { value: 'original' as const, label: props.lang === 'zh' ? '原生' : 'Original', desc: props.lang === 'zh' ? '保持原生' : 'Default' },
+  { value: 'single' as const, label: props.lang === 'zh' ? '单栏' : 'Single', desc: props.lang === 'zh' ? '居中卡片' : 'Centered' },
+  { value: 'double' as const, label: props.lang === 'zh' ? '双栏' : 'Double', desc: props.lang === 'zh' ? '两列网格' : '2-column' },
 ])
 </script>
 
@@ -22,18 +22,31 @@ const options = computed(() => [
       <button
         v-for="opt in options"
         :key="opt.value"
+        type="button"
         @click="model = opt.value"
         class="layout-option"
         :class="{ active: model === opt.value }"
+        :aria-pressed="model === opt.value"
       >
-        <div class="layout-preview" :class="`preview-${opt.value}`">
-          <div
-            class="preview-bar"
-            v-for="i in (opt.value === 'double' ? 2 : opt.value === 'single' ? 1 : 0)"
-            :key="i"
-          >
-            <span class="preview-line" v-for="j in 2" :key="j" />
-          </div>
+        <div class="layout-preview" :class="`preview-${opt.value}`" aria-hidden="true">
+          <template v-if="opt.value === 'original'">
+            <div class="preview-bar preview-main">
+              <span class="preview-line" v-for="j in 2" :key="j" />
+            </div>
+            <div class="preview-bar preview-side">
+              <span class="preview-line" />
+            </div>
+          </template>
+          <template v-else-if="opt.value === 'single'">
+            <div class="preview-bar preview-centered">
+              <span class="preview-line" v-for="j in 2" :key="j" />
+            </div>
+          </template>
+          <template v-else>
+            <div class="preview-bar" v-for="i in 2" :key="i">
+              <span class="preview-line" v-for="j in 2" :key="j" />
+            </div>
+          </template>
         </div>
         <span class="option-label">{{ opt.label }}</span>
         <span class="option-desc">{{ opt.desc }}</span>
@@ -44,65 +57,72 @@ const options = computed(() => [
 
 <style scoped>
 .layout-card {
-  background: #fff;
+  background: var(--ls-surface);
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  border: 1px solid #eef1f5;
-  padding: 14px 16px;
+  box-shadow: var(--ls-shadow-sm);
+  border: 1px solid var(--ls-border);
+  padding: 11px 14px;
 }
 .layout-label {
   font-size: 13px;
   font-weight: 500;
-  color: #334155;
+  color: var(--ls-text);
 }
 .layout-options {
   display: flex;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 8px;
 }
 .layout-option {
   flex: 1;
-  padding: 8px 2px;
-  border-radius: 10px;
-  border: 1px solid #eef1f5;
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--ls-border);
   text-align: center;
   cursor: pointer;
-  transition: all 0.2s;
-  background: #f9fafb;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  background: var(--ls-subtle);
+  color: var(--ls-text-secondary);
   font-family: inherit;
 }
-.layout-option:hover {
-  border-color: #d1d8e0;
-  background: #fff;
+.layout-option:hover:not(.active) {
+  border-color: var(--ls-border-strong);
+  background: var(--ls-surface);
 }
 .layout-option.active {
-  border-color: #F8C387;
-  background: #FEF3E2;
-  box-shadow: 0 1px 4px rgba(248, 195, 135, 0.2);
+  border-color: var(--ls-accent);
+  background: var(--ls-accent-soft);
+  color: var(--ls-accent);
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.1);
 }
 .layout-option.active .option-label {
-  color: #D97706;
+  color: var(--ls-accent);
+  font-weight: 600;
+}
+.layout-option:focus-visible {
+  outline: 2px solid var(--ls-accent);
+  outline-offset: 2px;
 }
 
-/* Layout preview bars */
+/* Layout preview wireframes */
 .layout-preview {
   display: flex;
-  gap: 3px;
+  gap: 4px;
   justify-content: center;
-  margin-bottom: 6px;
-  min-height: 12px;
+  align-items: center;
+  margin: 0 auto 6px;
+  width: 44px;
+  min-height: 14px;
 }
-.preview-original {
-  /* show a dashed circle to indicate no layout change */
+.preview-original .preview-main {
+  flex: 2;
 }
-.preview-original::before {
-  content: '—';
-  font-size: 10px;
-  color: #c0c8d4;
-  line-height: 1;
+.preview-original .preview-side {
+  flex: 1;
+  align-self: flex-start;
 }
-.preview-single .preview-bar {
-  width: 100%;
+.preview-single .preview-centered {
+  flex: 0 0 64%;
 }
 .preview-bar {
   flex: 1;
@@ -115,22 +135,24 @@ const options = computed(() => [
   height: 4px;
   border-radius: 2px;
   background: currentColor;
-  opacity: 0.2;
+  opacity: 0.28;
 }
 .layout-option.active .preview-line {
-  opacity: 0.4;
+  opacity: 0.65;
 }
 
 .option-label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  color: #475569;
+  color: var(--ls-text);
+  line-height: 1.25;
 }
 .option-desc {
   display: block;
-  font-size: 9px;
-  color: #94a3b8;
-  margin-top: 1px;
+  font-size: 11px;
+  color: var(--ls-text-muted);
+  margin-top: 2px;
+  line-height: 1.2;
 }
 </style>

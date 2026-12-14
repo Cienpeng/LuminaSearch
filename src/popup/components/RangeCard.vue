@@ -20,7 +20,7 @@ const safeValue = computed(() => {
 const rangeStyle = computed(() => {
   const progress = ((safeValue.value - props.min) / (props.max - props.min)) * 100
   return {
-    background: `linear-gradient(to right, #F8C387 0%, #F8C387 ${progress}%, #eef1f5 ${progress}%, #eef1f5 100%)`,
+    background: `linear-gradient(to right, var(--ls-accent) 0%, var(--ls-accent) ${progress}%, var(--ls-subtle) ${progress}%, var(--ls-subtle) 100%)`,
   }
 })
 
@@ -55,11 +55,11 @@ const displayValue = computed(() => `${safeValue.value}${props.unit || ''}`)
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #fff;
+  background: var(--ls-surface);
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  border: 1px solid #eef1f5;
-  padding: 14px 16px;
+  box-shadow: var(--ls-shadow-sm);
+  border: 1px solid var(--ls-border);
+  padding: 11px 14px;
 }
 .range-info {
   flex: 1;
@@ -68,18 +68,19 @@ const displayValue = computed(() => `${safeValue.value}${props.unit || ''}`)
 .range-label {
   font-size: 13px;
   font-weight: 500;
-  color: #334155;
+  color: var(--ls-text);
 }
 .range-desc {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--ls-text-muted);
   margin: 2px 0 0;
+  line-height: 1.35;
 }
 .range-control {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 150px;
+  width: 148px;
   flex-shrink: 0;
 }
 .native-range {
@@ -88,34 +89,35 @@ const displayValue = computed(() => `${safeValue.value}${props.unit || ''}`)
   height: 4px;
   margin: 0;
   appearance: none;
-  border-radius: 2px;
+  border-radius: 999px;
   cursor: pointer;
 }
 .native-range:focus-visible {
-  outline: 2px solid rgba(217, 119, 6, 0.55);
+  outline: 2px solid var(--ls-accent);
   outline-offset: 4px;
 }
 .native-range::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   appearance: none;
-  border: 2px solid #f8c387;
+  border: 2px solid var(--ls-accent);
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(248, 195, 135, 0.4);
+  background: var(--ls-surface);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
 }
 .native-range::-moz-range-thumb {
   width: 10px;
   height: 10px;
-  border: 2px solid #f8c387;
+  border: 2px solid var(--ls-accent);
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(248, 195, 135, 0.4);
+  background: var(--ls-surface);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
 }
 .range-value {
   width: 34px;
-  color: #94a3b8;
+  color: var(--ls-text-secondary);
   font-size: 11px;
+  font-weight: 500;
   text-align: right;
   flex-shrink: 0;
 }
